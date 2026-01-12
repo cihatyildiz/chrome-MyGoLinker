@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Local GoLinks",
+  "version": "1.0.0",
+  "description": "Create personal go/ links stored locally and redirect http://go/<key> to your destinations.",
+  "permissions": [
+    "storage",
+    "declarativeNetRequest",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": ["http://go/*", "http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "service_worker.js"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "Local GoLinks"
+  }
+}
+

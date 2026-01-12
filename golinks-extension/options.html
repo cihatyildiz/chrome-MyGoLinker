@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Local GoLinks</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b0f17;
+        --card: #111827;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #263043;
+        --accent: #60a5fa;
+        --danger: #ef4444;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f7f7fb;
+          --card: #ffffff;
+          --text: #111827;
+          --muted: #6b7280;
+          --border: #e5e7eb;
+          --accent: #2563eb;
+          --danger: #dc2626;
+        }
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+          Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+
+      header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 0.2px;
+      }
+
+      .hint {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+
+      form {
+        display: grid;
+        grid-template-columns: 1fr 2fr auto;
+        gap: 12px;
+        align-items: end;
+      }
+
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        outline: none;
+      }
+
+      input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+      }
+
+      button {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        color: var(--text);
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      button:hover {
+        border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+      }
+
+      button.danger {
+        background: color-mix(in srgb, var(--danger) 18%, transparent);
+      }
+
+      .status {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--muted);
+        min-height: 18px;
+      }
+
+      .status.error {
+        color: var(--danger);
+      }
+
+      .list {
+        margin-top: 16px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        overflow: hidden;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+
+      thead th {
+        text-align: left;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        padding: 10px 12px;
+        background: color-mix(in srgb, var(--card) 80%, black);
+      }
+
+      tbody td {
+        padding: 10px 12px;
+        border-top: 1px solid var(--border);
+        vertical-align: middle;
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+        font-size: 13px;
+      }
+
+      .url {
+        word-break: break-all;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .url:hover {
+        text-decoration: underline;
+      }
+
+      .actions {
+        text-align: right;
+        width: 1%;
+        white-space: nowrap;
+      }
+
+      .empty {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 720px) {
+        form {
+          grid-template-columns: 1fr;
+        }
+        .actions {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Local GoLinks</h1>
+          <p class="hint">
+            Add personal redirects for <span class="mono">http://go/&lt;key&gt;</span>.
+          </p>
+        </div>
+      </header>
+
+      <section class="card">
+        <form id="addForm" autocomplete="off">
+          <div>
+            <label for="keyInput">Key</label>
+            <input id="keyInput" name="key" placeholder="docs" required />
+          </div>
+          <div>
+            <label for="urlInput">URL</label>
+            <input
+              id="urlInput"
+              name="url"
+              placeholder="https://example.com/docs"
+              required
+            />
+          </div>
+          <div>
+            <button type="submit" id="saveBtn">Save</button>
+          </div>
+        </form>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <div id="diag" class="status" aria-live="polite"></div>
+      </section>
+
+      <section class="list">
+        <div id="emptyState" class="empty" hidden>
+          No links yet. Add your first one above.
+        </div>
+        <table id="linksTable" hidden>
+          <thead>
+            <tr>
+              <th style="width: 180px">Key</th>
+              <th>Destination</th>
+              <th class="actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="linksTbody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <script src="options.js"></script>
+  </body>
+</html>
+
